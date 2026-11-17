@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ECE241 Project Proposal - Hop Shot</title>
+<style>
+  @page { size: Letter; margin: 0.4in 0.5in; }
+  * { box-sizing: border-box; }
+  body { font-family: Calibri, Carlito, Arial, sans-serif; font-size: 11pt; line-height: 1.12; color: #111; margin: 0; }
+  h1 { font-size: 14.5pt; margin: 0 0 1pt; }
+  .meta { margin: 0 0 3pt; color: #333; }
+  h2 { font-size: 12pt; margin: 5pt 0 2pt; padding-bottom: 1pt; border-bottom: 1px solid #888; }
+  p { margin: 0 0 2.5pt; }
+  figure { margin: 1pt 0 0; }
+  figure img { width: 100%; display: block; }
+  figcaption { margin-top: 1pt; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #a8a8a8; padding: 1pt 4pt; vertical-align: top; text-align: left; }
+  th { background: #ececec; }
+  td.wk { white-space: nowrap; font-weight: 700; }
+  tr.ms td { background: #f3f3f3; }
+  .A { color: #1d4fd1; font-weight: 700; }
+  .B { color: #c45a0b; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<h1>ECE241 Project Proposal: Hop Shot, a One-Button Two-Player Tennis Game</h1>
+<p class="meta">Arham Aamir &amp; Tej Patel &nbsp;·&nbsp; Lab section: ________ &nbsp;·&nbsp; TA: ________ &nbsp;·&nbsp; November 6, 2026</p>
+
+<h2>Summary</h2>
+<p>Hop Shot is a side-view, two-player tennis game on a VGA monitor in which each player controls a character with one pushbutton. The ball moves under gravity and loses height each time it bounces, and players jump (tap repeatedly to rise, or hold to charge, selected on SW[0]) to put their racket in the ball's path; a hit on the strings returns a fast power shot and a hit on the handle a slower normal shot. There is no net: a player scores when the ball gets past the opponent's end of the court, and the first to 7 points wins.</p>
+
+<h2>Block Diagram</h2>
+<figure>
+  <img src="block_diagram.svg" alt="Block diagram">
+  <figcaption>Figure 1. Top row: datapath, updated once per 60 Hz frame (signed fixed-point registers; gravity and bounce use only adders and shifts). Bottom row: control and support logic. <span class="A">Blue = Arham</span>, <span class="B">orange = Tej</span>, grey = provided, dashed = stretch goal.</figcaption>
+</figure>
+
+<h2>Project Schedule</h2>
+<table>
+  <tr><th style="width:15%">Week</th><th style="width:42.5%"><span class="A">Arham</span>: game logic and physics</th><th><span class="B">Tej</span>: input and display</th></tr>
+  <tr><td class="wk">8 (Nov 2–6)</td><td colspan="2">Both: proposal; agree on module interfaces, coordinate system and fixed-point format.</td></tr>
+  <tr><td class="wk">9 (Nov 9–13)</td><td>Ball physics (gravity, ground bounce with energy loss, court ends); player jump FSMs in both modes; ModelSim testbenches.</td><td>VGA adapter bring-up; draw FSM that erases and redraws boxes each frame; frame timer; input synchronizers and edge detectors.</td></tr>
+  <tr class="ms"><td class="wk">Milestone 1</td><td colspan="2">On the monitor, the ball bounces on the court and loses height each bounce, and both players (drawn as boxes) jump with their buttons. ModelSim waveforms of the ball and player modules.</td></tr>
+  <tr><td class="wk">10 (Nov 16–20)</td><td>Racket hit detection (string and handle zones, re-hit lockout, zone priority); score counters; game controller FSM.</td><td>Our own pixel-art sprites converted to ROMs (.mif); sprite drawing; HEX score display.</td></tr>
+  <tr class="ms"><td class="wk">Milestone 2</td><td colspan="2">A complete two-player match: power and normal shots, a point when the ball gets past a player, serve → rally → point → game over, first to 7, sprites, score on HEX.</td></tr>
+  <tr><td class="wk">11 (Nov 23–27)</td><td>CPU opponent FSM with an LFSR reaction delay (easy/hard) for a single-player mode.</td><td>Start and win screens; on-screen score. Stretch: instant-replay RAM of the last point.</td></tr>
+  <tr><td class="wk">12 (Nov 30–Dec 4)</td><td colspan="2">Both: feature freeze Sunday Nov 29; the days before our week 12 lab are reserved for debugging and tuning on the board and finishing the slides; presentation in that lab. Extras only start after Milestone 2, so we have a playable game from week 11 on; if we fall behind, the extras are dropped first.</td></tr>
+</table>
+
+<h2>Division of Work</h2>
+<p><span class="A">Arham Aamir (game logic and physics):</span> ball physics datapath and control; player jump FSMs (tap boost and hold-to-charge counter); racket hit detection; game controller FSM and score counters; CPU opponent.</p>
+<p><span class="B">Tej Patel (input and display):</span> input synchronizers, edge detectors and frame timer; VGA draw FSM; sprite ROMs from our own pixel art; HEX score display; start/win screens and on-screen score; instant replay (stretch).</p>
+<p><b>Both:</b> top-level integration, physics tuning, testing on the board and the slides; each of us explains our own blocks at every milestone.</p>
+
+</body>
+</html>

@@ -1,0 +1,12 @@
+localparam screenwidthpixels =640 ;
+localparam screenheightpixels=480;
+localparam ballsize=16;
+localparam groundstart=440;
+localparam playerwidth= 32;
+localparam playerheight= 64;
+localparam player1xposition=64;
+localparam player2xposition=544;
+localparam gravity=4; //  1/16 px per frame, per frame
+localparam ballvelocityx=64;// 1/16 px per frame 
+localparam bouncevelocity=200;// 1/16 px per frame 
+localparam jumpvelocity=128;// 1/16 px per frame 

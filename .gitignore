@@ -1,0 +1,29 @@
+# Quartus build output (regenerated on every compile)
+db/
+incremental_db/
+output_files/
+greybox_tmp/
+simulation/
+*.qws
+*.bak
+*.rpt
+*.summary
+*.smsg
+*.done
+*.jdi
+*.pin
+*.sld
+*.sof
+*.qarlog
+
+# ModelSim output (regenerated on every simulation)
+work/
+transcript
+*.wlf
+wlf*
+modelsim.ini
+
+# OS junk
+Thumbs.db
+desktop.ini
+.DS_Store
