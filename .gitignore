@@ -27,3 +27,7 @@ modelsim.ini
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Quartus extras
+*.qdf
+c5_pin_model_dump.txt

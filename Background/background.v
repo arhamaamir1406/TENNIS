@@ -1,18 +1,19 @@
-module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, KEY, 
-               VGA_R, VGA_G, VGA_B, VGA_HS, VGA_VS, VGA_BLANK_N, 
+module vga_min(CLOCK_50, reset, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, frametick,
+               VGA_R, VGA_G, VGA_B, VGA_HS, VGA_VS, VGA_BLANK_N,
                VGA_SYNC_N, VGA_CLK);
     input  wire CLOCK_50;
+    input  wire reset;                   // active-high, SW[9] from top.v (was KEY[0], which is P1's jump)
     input       [9:0] ball_x;
     input       [8:0] ball_y;
     input       [9:0] p1_x;
     input       [8:0] p1_y;
     input       [9:0] p2_x;
     input       [8:0] p2_y;
-    input  wire [3:0] KEY;
+    output wire frametick;               // 1 for one clock, 60 times a second: drives ball.v and player.v
     output wire [7:0] VGA_R, VGA_G, VGA_B;
     output wire VGA_HS, VGA_VS, VGA_BLANK_N, VGA_SYNC_N, VGA_CLK;
 
-    wire Resetn = KEY[0];
+    wire Resetn = ~reset;
     reg [9:0] x;  
     reg [8:0] y;
     reg [9:0] sbx, sp1x, sp2x;
@@ -51,7 +52,7 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, KEY,
     always @(*) begin
         case (y_Q)
             A_init: Y_D = A;
-            A: Y_D = (x == 10'd639 && y == 9'd440) ? B_init : A;
+            A: Y_D = (x == 10'd639 && y == 9'd439) ? B_init : A;   // sky rows 0-439 (ground starts at 440 = groundstart)
             B_init: Y_D = B;
             B: Y_D = (x == 10'd639 && y == 9'd448) ? C_init : B;
             C_init: Y_D = C;
@@ -83,6 +84,9 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, KEY,
         end
     end
 
+    // same moment the positions above are copied: ball.v and player.v move on this clock
+    assign frametick = (count == 20'd833332);
+
     // Output logic
     always @(posedge CLOCK_50) begin
         if (!Resetn) begin x <= 0; y <= 0; end
@@ -96,7 +100,7 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, KEY,
                 A: begin
                     if (x == 10'd639) begin
                         x <= 0;
-                        y <= (y == 9'd440) ? 0 : y + 1;
+                        y <= (y == 9'd439) ? 0 : y + 1;
                     end
                     else begin
                         x <= x + 1;
@@ -106,13 +110,13 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, KEY,
                 end
                 B_init: begin
                     x <= 0;
-                    y <= 441;
+                    y <= 440;
                     colour <= GRASS;
                 end
                 B: begin
                     if (x == 10'd639) begin
                         x <= 0;
-                        y <= (y == 9'd448) ? 441 : y + 1;
+                        y <= (y == 9'd448) ? 440 : y + 1;
                     end
                     else begin
                         x <= x + 1;
