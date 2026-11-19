@@ -1,0 +1,36 @@
+// SW[9] = reset, KEY[0] = player 1 jump, KEY[3] = player 2 jump
+module top(CLOCK_50, SW, KEY, VGA_R, VGA_G, VGA_B, VGA_HS, VGA_VS, VGA_BLANK_N, VGA_SYNC_N, VGA_CLK);
+`include "importantparams.vh"
+
+input CLOCK_50;
+input [9:0] SW;
+input [3:0] KEY;
+output [7:0] VGA_R, VGA_G, VGA_B;
+output VGA_HS, VGA_VS, VGA_BLANK_N, VGA_SYNC_N, VGA_CLK;
+
+wire clk = CLOCK_50;
+wire reset = SW[9];
+
+wire frametick;              // from vga_min-> 1 for one clock, 60 times a second
+wire [9:0] ballx;            // ball topleft corner in pixels
+wire [8:0] bally;
+wire [8:0] p1y, p2y;         // players top in pixels (their x never changes)
+
+wire [9:0] p1x = player1xposition;   // 64
+wire [9:0] p2x = player2xposition;   // 544
+
+ball b(.clk(clk), .reset(reset), .frametick(frametick), .ballx(ballx), .bally(bally));
+
+// KEYs are 0 when pressed, so ~KEY = 1 when pressed
+player p1(.clk(clk), .reset(reset), .frametick(frametick), .jump(~KEY[0]), .playery(p1y));
+player p2(.clk(clk), .reset(reset), .frametick(frametick), .jump(~KEY[3]), .playery(p2y));
+
+vga_min screen(.CLOCK_50(clk), .reset(reset),
+               .ball_x(ballx), .ball_y(bally),
+               .p1_x(p1x), .p1_y(p1y), .p2_x(p2x), .p2_y(p2y),
+               .frametick(frametick),
+               .VGA_R(VGA_R), .VGA_G(VGA_G), .VGA_B(VGA_B),
+               .VGA_HS(VGA_HS), .VGA_VS(VGA_VS), .VGA_BLANK_N(VGA_BLANK_N),
+               .VGA_SYNC_N(VGA_SYNC_N), .VGA_CLK(VGA_CLK));
+
+endmodule
