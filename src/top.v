@@ -1,4 +1,5 @@
 // SW[9] = reset, KEY[0] = player 1 jump, KEY[3] = player 2 jump
+// screen is 320x240 (all sizes and speeds are in importantparams.vh)
 module top(CLOCK_50, SW, KEY, VGA_R, VGA_G, VGA_B, VGA_HS, VGA_VS, VGA_BLANK_N, VGA_SYNC_N, VGA_CLK);
 `include "importantparams.vh"
 
@@ -12,12 +13,12 @@ wire clk = CLOCK_50;
 wire reset = SW[9];
 
 wire frametick;              // from vga_min-> 1 for one clock, 60 times a second
-wire [9:0] ballx;            // ball topleft corner in pixels
-wire [8:0] bally;
-wire [8:0] p1y, p2y;         // players top in pixels (their x never changes)
+wire [8:0] ballx;            // ball topleft corner in pixels (x is 0-319 so 9 bits)
+wire [7:0] bally;            //                               (y is 0-239 so 8 bits)
+wire [7:0] p1y, p2y;         // players top in pixels (their x never changes)
 
-wire [9:0] p1x = player1xposition;   // 64
-wire [9:0] p2x = player2xposition;   // 544
+wire [8:0] p1x = player1xposition;   // 32
+wire [8:0] p2x = player2xposition;   // 272
 
 ball b(.clk(clk), .reset(reset), .frametick(frametick), .ballx(ballx), .bally(bally));
 

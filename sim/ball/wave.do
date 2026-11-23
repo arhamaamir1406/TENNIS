@@ -4,8 +4,8 @@ add wave -label reset     /ball_tb/reset
 add wave -label frametick /ball_tb/frametick
 add wave -label frame     -radix unsigned /ball_tb/frame
 add wave -divider "outputs (pixels)"
-add wave -label ballx  -radix unsigned -format analog-step -min 0 -max 639 -height 100 /ball_tb/ballx
-add wave -label height -radix unsigned -format analog-step -min 0 -max 424 -height 100 /ball_tb/height
+add wave -label ballx  -radix unsigned -format analog-step -min 0 -max 319 -height 100 /ball_tb/ballx
+add wave -label height -radix unsigned -format analog-step -min 0 -max 212 -height 100 /ball_tb/height
 add wave -label ballx_num -radix unsigned /ball_tb/ballx
 add wave -label bally_num -radix unsigned /ball_tb/bally
 add wave -divider "inside ball.v (1/16 px)"

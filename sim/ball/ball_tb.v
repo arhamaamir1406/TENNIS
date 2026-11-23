@@ -6,8 +6,8 @@ module ball_tb();
 reg clk;
 reg reset;
 reg frametick;
-wire [9:0] ballx;
-wire [8:0] bally;
+wire [8:0] ballx;
+wire [7:0] bally;
 
 ball test(.clk(clk), .reset(reset), .frametick(frametick), .ballx(ballx), .bally(bally));
 
@@ -31,7 +31,7 @@ always @(posedge clk)
     if (frametick) frame <= frame + 1;
 
 // height of the ball above the ground in pixels (bally grows downward so flip by subtracting bally to make the graph look like a real bounce)
-wire [8:0] height;
+wire [7:0] height;   // 0 on the ground, 212 at the very top
 assign height = (groundstart - ballsize) - bally;
 
 initial begin

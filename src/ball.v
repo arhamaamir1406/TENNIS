@@ -1,11 +1,11 @@
-module ball(input clk, input reset, input frametick, output [9:0] ballx, output[8:0] bally);
+module ball(input clk, input reset, input frametick, output [8:0] ballx, output [7:0] bally);
 `include "importantparams.vh"
 
-localparam balllowesty = (groundstart - ballsize) * 16;
-localparam ballearliestx = (screenwidthpixels - ballsize) * 16;
+localparam balllowesty = (groundstart - ballsize) * 16;      // ball sitting on the ground / pixel 212
+localparam ballearliestx = (screenwidthpixels - ballsize) * 16; // ball touching the right wall / pixel 312
 
-localparam resetstartx = (screenwidthpixels / 2 - ballsize / 2) * 16; //resets at pixel 312
-localparam resetstarty = 160 * 16;
+localparam resetstartx = (screenwidthpixels / 2 - ballsize / 2) * 16; //resets at pixel 156 (middle of the screen)
+localparam resetstarty = 80 * 16;   // starts at pixel 80 then falls
 
 reg [15:0] x, y;    // store position in 1/16 px
 reg [15:0] vy;      //store vertical speed 1/16 px per frame
@@ -46,9 +46,9 @@ always @(posedge clk) begin
         end
 
         // horizontal movement
-        //ballvelocityx is how much x changes per frame(64 sub pixels)
+        //ballvelocityx is how much x changes per frame (32 sub pixels = 2 pixels)
         if (left) begin
-            if (x <= ballvelocityx) begin    // next step would reach the left wall. is the ball within 4 pixels (64/14)of the left wall
+            if (x <= ballvelocityx) begin    // next step would reach the left wall. is the ball within 2 pixels (32/16) of the left wall
                 x    <= 0;
                 left <= 0;//now go right
             end
@@ -66,6 +66,8 @@ always @(posedge clk) begin
     end
 end
 //positions of balls top left corner for tej
-assign ballx = x[13:4];
-assign bally = y[12:4];
+// pixel = sub pixel / 16, so drop the bottom 4 bits
+// x is at most 312*16 = 4992 (fits in bits 12-0), y is at most 212*16 = 3392 (fits in bits 11-0)
+assign ballx = x[12:4];
+assign bally = y[11:4];
 endmodule

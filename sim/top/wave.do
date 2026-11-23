@@ -5,10 +5,10 @@ add wave -label KEY3_p2   {/top_tb/KEY[3]}
 add wave -label frametick /top_tb/dut/frametick
 add wave -label frame     -radix unsigned /top_tb/frame
 add wave -divider "physics (pixels)"
-add wave -label ballx      -radix unsigned -format analog-step -min 0 -max 639 -height 60 /top_tb/dut/ballx
-add wave -label ballheight -radix unsigned -format analog-step -min 0 -max 424 -height 60 /top_tb/ballheight
-add wave -label p1height   -radix unsigned -format analog-step -min 0 -max 376 -height 60 /top_tb/p1height
-add wave -label p2height   -radix unsigned -format analog-step -min 0 -max 376 -height 60 /top_tb/p2height
+add wave -label ballx      -radix unsigned -format analog-step -min 0 -max 319 -height 60 /top_tb/dut/ballx
+add wave -label ballheight -radix unsigned -format analog-step -min 0 -max 212 -height 60 /top_tb/ballheight
+add wave -label p1height   -radix unsigned -format analog-step -min 0 -max 168 -height 60 /top_tb/p1height
+add wave -label p2height   -radix unsigned -format analog-step -min 0 -max 168 -height 60 /top_tb/p2height
 add wave -label ballx_num -radix unsigned /top_tb/dut/ballx
 add wave -label bally_num -radix unsigned /top_tb/dut/bally
 add wave -label p1y_num   -radix unsigned /top_tb/dut/p1y

@@ -5,8 +5,8 @@
 module vga_adapter(resetn, clock, color, x, y, write, VGA_R, VGA_G, VGA_B, VGA_HS, VGA_VS, VGA_BLANK_N, VGA_SYNC_N, VGA_CLK);
     input resetn, clock, write;
     input [8:0] color;
-    input [9:0] x;
-    input [8:0] y;
+    input [8:0] x;      // 320x240 screen: x is 0-319
+    input [7:0] y;      //                 y is 0-239
     output [7:0] VGA_R, VGA_G, VGA_B;
     output VGA_HS, VGA_VS, VGA_BLANK_N, VGA_SYNC_N, VGA_CLK;
 

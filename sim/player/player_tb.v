@@ -7,7 +7,7 @@ reg clk;
 reg reset;
 reg frametick;
 reg jump;
-wire [8:0] playery;
+wire [7:0] playery;
 
 player dut(.clk(clk), .reset(reset), .frametick(frametick), .jump(jump), .playery(playery));
 
@@ -29,7 +29,7 @@ always @(posedge clk)
     if (frametick) frame <= frame + 1;
 
 // how high the player is above the ground in pixels (0 = standing)
-wire [8:0] height;
+wire [7:0] height;   // 0 standing, 168 at the ceiling
 assign height = (groundstart - playerheight) - playery;
 
 initial begin

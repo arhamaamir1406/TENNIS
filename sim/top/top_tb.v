@@ -2,6 +2,7 @@
 
 // whole-system test: top.v = ball + 2 players + vga_min, with the real 60 Hz frametick
 module top_tb();
+`include "importantparams.vh"
 
 localparam FRAME = 833333 * 20;   // one frame = 833,333 clocks of 20 ns = 16.7 ms
 
@@ -24,9 +25,10 @@ always @(posedge CLOCK_50)
     if (dut.frametick) frame <= frame + 1;
 
 // heights above the ground in pixels, so the graphs go UP when things go up
-wire [8:0] ballheight = 424 - dut.bally;
-wire [8:0] p1height   = 376 - dut.p1y;
-wire [8:0] p2height   = 376 - dut.p2y;
+// (ball sitting on the ground is at pixel 212, player standing is at pixel 168)
+wire [7:0] ballheight = (groundstart - ballsize) - dut.bally;
+wire [7:0] p1height   = (groundstart - playerheight) - dut.p1y;
+wire [7:0] p2height   = (groundstart - playerheight) - dut.p2y;
 
 initial begin
     SW = 10'b1000000000;          // SW[9] = 1: reset
