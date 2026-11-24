@@ -788,6 +788,7 @@ set_global_assignment -name RESERVE_ALL_UNUSED_PINS_NO_OUTPUT_GND "AS INPUT TRI-
 set_global_assignment -name VERILOG_FILE ../src/top.v
 set_global_assignment -name VERILOG_FILE ../src/ball.v
 set_global_assignment -name VERILOG_FILE ../src/player.v
+set_global_assignment -name VERILOG_FILE ../src/game.v
 set_global_assignment -name VERILOG_FILE background.v
 # ---- vga_adapter (Tej's copy: 640x480, 9-bit colour) ----
 set_global_assignment -name VERILOG_FILE vga_adapter.v

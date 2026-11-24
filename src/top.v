@@ -1,5 +1,6 @@
-// SW[9] = reset, KEY[0] = player 1 jump, KEY[3] = player 2 jump
-// screen is 320x240 (all sizes and speeds are in importantparams.vh)
+// SW[9] = reset
+ //KEY[0] = player 1 jump, KEY[3] = player 2 jump
+// screen is 320x240 
 module top(CLOCK_50, SW, KEY, VGA_R, VGA_G, VGA_B, VGA_HS, VGA_VS, VGA_BLANK_N, VGA_SYNC_N, VGA_CLK);
 `include "importantparams.vh"
 
@@ -20,7 +21,15 @@ wire [7:0] p1y, p2y;         // players top in pixels (their x never changes)
 wire [8:0] p1x = player1xposition;   // 32
 wire [8:0] p2x = player2xposition;   // 272
 
-ball b(.clk(clk), .reset(reset), .frametick(frametick), .ballx(ballx), .bally(bally));
+wire serve;                  // game.v -> ball.v
+wire p1scores, p2scores;     // ball.v -> game.v
+
+ball b(.clk(clk), .reset(reset), .frametick(frametick), .serve(serve),
+       .ballx(ballx), .bally(bally), .p1scores(p1scores), .p2scores(p2scores));
+
+// the referee: waits pointpause frames after each point, then serves
+game g(.clk(clk), .reset(reset), .frametick(frametick),
+       .p1scores(p1scores), .p2scores(p2scores), .serve(serve));
 
 // KEYs are 0 when pressed, so ~KEY = 1 when pressed
 player p1(.clk(clk), .reset(reset), .frametick(frametick), .jump(~KEY[0]), .playery(p1y));
