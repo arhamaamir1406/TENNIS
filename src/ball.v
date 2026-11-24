@@ -1,5 +1,11 @@
-module ball(input clk, input reset, input frametick, output [8:0] ballx, output [7:0] bally);
+module ball(input clk, input reset, input frametick, input serve,
+            output [8:0] ballx, output [7:0] bally,
+            output reg p1scores, output reg p2scores);
 `include "importantparams.vh"
+
+// serve is 1 for one clock from game.v put the ball back in the middle and start a new point
+// p1scores= 1 for one clock when the ball reaches the right wall 
+// p2scores =1 for one clock when the ball reaches the left wall
 
 localparam balllowesty = (groundstart - ballsize) * 16;      // ball sitting on the ground / pixel 212
 localparam ballearliestx = (screenwidthpixels - ballsize) * 16; // ball touching the right wall / pixel 312
@@ -10,18 +16,31 @@ localparam resetstarty = 80 * 16;   // starts at pixel 80 then falls
 reg [15:0] x, y;    // store position in 1/16 px
 reg [15:0] vy;      //store vertical speed 1/16 px per frame
 reg up;             // 1 = moving up 0 = moving down
-reg left;           // 1 = moving left 0 = moving right
-//16+16+16+1+1=50 flipflops
+reg left;           // 1= moving left 0 = moving right
+reg inplay;         // 1 = ball is movin 0 = point is over and the ball waits for a serve
 
 always @(posedge clk) begin
+    // the scores are 0 on every clock. the wall checks below set one of them to 1and with <= the last assignment wins, so they are 1 for exactly one clock
+    p1scores <= 0;
+    p2scores <= 0;
+
     if (reset) begin
         x <= resetstartx;
         y <= resetstarty;
         vy<= 0; //ball will fall
         up <= 0;
         left<= 0;
+        inplay <= 1;    // ball starts moving as soon as reset is let go
     end
-    else if (frametick) begin //register counts in frames not pixels
+    else if (serve) begin   // new point ball goes back to the middle and falls again
+        x <= resetstartx;
+        y <= resetstarty;
+        vy <= 0;
+        up <= 0;
+        inplay <= 1;
+        // left is not changedthe wall already flipped it so the serve goes toward the player who won the point
+    end
+    else if (frametick && inplay) begin 
         //vertical movement
         if (up) begin
             if (vy > gravity) begin          // ball rising and gravity slows it
@@ -50,15 +69,19 @@ always @(posedge clk) begin
         if (left) begin
             if (x <= ballvelocityx) begin    // next step would reach the left wall. is the ball within 2 pixels (32/16) of the left wall
                 x    <= 0;
-                left <= 0;//now go right
+                left <= 0;      // next serve goes right
+                inplay <= 0;    // point over: the ball got past player 1, so it stops here
+                p2scores <= 1;  // player 2 wins the point
             end
             else
-                x <= x - ballvelocityx; //move left 64
+                x <= x - ballvelocityx; //move left 32
         end
         else begin
             if (x + ballvelocityx >= ballearliestx) begin   // would reach the right wall
                 x    <= ballearliestx;
-                left <= 1;//now go left
+                left <= 1;      // next serve goes left
+                inplay <= 0;    // point over: the ball got past player 2, so it stops here
+                p1scores <= 1;  // player 1 wins the point
             end
             else
                 x <= x + ballvelocityx;//continue moving right
@@ -66,8 +89,6 @@ always @(posedge clk) begin
     end
 end
 //positions of balls top left corner for tej
-// pixel = sub pixel / 16, so drop the bottom 4 bits
-// x is at most 312*16 = 4992 (fits in bits 12-0), y is at most 212*16 = 3392 (fits in bits 11-0)
 assign ballx = x[12:4];
 assign bally = y[11:4];
 endmodule
