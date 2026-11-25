@@ -12,3 +12,6 @@ localparam bouncevelocity=100;// 1/16 px per frame
 localparam jumpvelocity=64;// 1/16 px per frame
 localparam pointpause=60;// frames to wait after a point before the next serve
 localparam winningscore=5;
+localparam racquetwidth=6;
+localparam racquetheight=52;
+localparam courtlength=280;
