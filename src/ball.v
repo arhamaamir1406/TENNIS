@@ -17,10 +17,10 @@ localparam racquet1left = player1xposition + playerwidth;
 localparam racquet2left = player2xposition - racquetwidth;  
 
 //overlapping means the ball is past the near edge and not yet past the far edge
-//first check is to see if its not already past the player
+//first check is to see if the left edge of the ball has gone past the right edge of the racquet and the right edg eof the ball hasnt gone past the left edge of the racqure
 wire hitp1 = (ballx < racquet1left + racquetwidth) && (ballx + ballsize > racquet1left)
-          && (bally < p1y + racquetheight)         && (bally + ballsize > p1y);
-wire hitp2 = (ballx < racquet2left + racquetwidth) && (ballx + ballsize > racquet2left)
+          && (bally < p1y + racquetheight)         && (bally + ballsize > p1y);//The ball's top is above the racquet's bottom and its bottom is below the racquets top
+wire hitp2 = (ballx < racquet2left + racquetwidth) && (ballx + ballsize > racquet2left) 
           && (bally < p2y + racquetheight)         && (bally + ballsize > p2y);
 
 localparam resetstartx = (screenwidthpixels / 2 - ballsize / 2) * 16; //resets at pixel 156 (middle of the screen)
@@ -97,7 +97,7 @@ always @(posedge clk) begin
             else if (x + ballvelocityx >= ballearliestx) begin   // would reach the right wall
                 x    <= ballearliestx;
                 left <= 1;      // next serve goes left
-                inplay <= 0;    // point over: the ball got past player 2, so it stops here
+                inplay <= 0;    // point over the ball got past player 2
                 p1scores <= 1;  // player 1 wins the point
             end
             else
