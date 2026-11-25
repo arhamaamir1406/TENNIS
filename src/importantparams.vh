@@ -1,7 +1,7 @@
 localparam screenwidthpixels =320 ;
 localparam screenheightpixels=240;
 localparam ballsize=8;
-localparam groundstart=220;
+localparam groundstart=200;
 localparam playerwidth= 26;
 localparam playerheight= 52;
 localparam player1xposition=32;
