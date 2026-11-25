@@ -1,7 +1,7 @@
 module player(input clk, input reset, input frametick, input jump, output [7:0] playery);
 `include "importantparams.vh"
 
-localparam playerlowesty = (groundstart - playerheight) * 16;   // standing on the ground / pixel 168 (220 - 52)
+localparam playerlowesty = (groundstart - playerheight) * 16;   // standing on the ground / pixel 148 (200 - 52)
 
 reg [15:0] y;        // top of the player in 1/16 px
 reg [15:0] vy;       // vertical speed in 1/16 px per frame
@@ -66,6 +66,6 @@ always @(posedge clk) begin
 end
 
 // top of the player in pixels for tej 
-// y is at most 168*16 = 2688 (fits in bits 11-0), drop the bottom 4 bits to get pixels
+// y is at most 148*16 = 2368 (fits in bits 11-0), drop the bottom 4 bits to get pixels
 assign playery = y[11:4];
 endmodule

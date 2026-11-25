@@ -27,7 +27,8 @@ wire [2:0] score1, score2;   // game.v -> HEX display (step 5), 0 to 5
 wire gameover;               // game.v: 1 once someone has winningscore points
 wire winner;                 // game.v: 0 = player 1 won, 1 = player 2 won
 
-ball b(.clk(clk), .reset(reset), .frametick(frametick), .serve(serve),
+// the ball needs the players' heights to know where their racquets are
+ball b(.clk(clk), .reset(reset), .frametick(frametick), .serve(serve), .p1y(p1y), .p2y(p2y),
        .ballx(ballx), .bally(bally), .p1scores(p1scores), .p2scores(p2scores));
 
 // the referee: waits pointpause frames after each point, then serves
