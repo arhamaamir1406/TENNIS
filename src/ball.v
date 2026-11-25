@@ -1,14 +1,27 @@
 module ball(input clk, input reset, input frametick, input serve,
+            input [7:0] p1y, input [7:0] p2y,
             output [8:0] ballx, output [7:0] bally,
             output reg p1scores, output reg p2scores);
 `include "importantparams.vh"
 
 // serve is 1 for one clock from game.v put the ball back in the middle and start a new point
-// p1scores= 1 for one clock when the ball reaches the right wall 
+// p1scores= 1 for one clock when the ball reaches the right wall
 // p2scores =1 for one clock when the ball reaches the left wall
+// p1y, p2y = top of each player in pixels 
 
-localparam balllowesty = (groundstart - ballsize) * 16;      // ball sitting on the ground / pixel 212
+localparam balllowesty = (groundstart - ballsize) * 16;      // ball sitting on the ground / pixel 192
 localparam ballearliestx = (screenwidthpixels - ballsize) * 16; // ball touching the right wall / pixel 312
+
+// racquets (in pixels)
+localparam racquet1left = player1xposition + playerwidth;    
+localparam racquet2left = player2xposition - racquetwidth;  
+
+//overlapping means the ball is past the near edge and not yet past the far edge
+//first check is to see if the left edge of the ball has gone past the right edge of the racquet and the right edg eof the ball hasnt gone past the left edge of the racqure
+wire hitp1 = (ballx < racquet1left + racquetwidth) && (ballx + ballsize > racquet1left)
+          && (bally < p1y + racquetheight)         && (bally + ballsize > p1y);//The ball's top is above the racquet's bottom and its bottom is below the racquets top
+wire hitp2 = (ballx < racquet2left + racquetwidth) && (ballx + ballsize > racquet2left) 
+          && (bally < p2y + racquetheight)         && (bally + ballsize > p2y);
 
 localparam resetstartx = (screenwidthpixels / 2 - ballsize / 2) * 16; //resets at pixel 156 (middle of the screen)
 localparam resetstarty = 80 * 16;   // starts at pixel 80 then falls
@@ -67,20 +80,24 @@ always @(posedge clk) begin
         // horizontal movement
         //ballvelocityx is how much x changes per frame (32 sub pixels = 2 pixels)
         if (left) begin
-            if (x <= ballvelocityx) begin    // next step would reach the left wall. is the ball within 2 pixels (32/16) of the left wall
+            if (hitp1)
+                left <= 0;      // hit player 1 racquet go right
+            else if (x <= ballvelocityx) begin    // next step would reach the left wall. is the ball within 2 pixels (32/16) of the left wall
                 x    <= 0;
                 left <= 0;      // next serve goes right
-                inplay <= 0;    // point over: the ball got past player 1, so it stops here
+                inplay <= 0;    // point over the ball got past player 1
                 p2scores <= 1;  // player 2 wins the point
             end
             else
                 x <= x - ballvelocityx; //move left 32
         end
         else begin
-            if (x + ballvelocityx >= ballearliestx) begin   // would reach the right wall
+            if (hitp2)
+                left <= 1;      // hit player 2 raccquet go right
+            else if (x + ballvelocityx >= ballearliestx) begin   // would reach the right wall
                 x    <= ballearliestx;
                 left <= 1;      // next serve goes left
-                inplay <= 0;    // point over: the ball got past player 2, so it stops here
+                inplay <= 0;    // point over the ball got past player 2
                 p1scores <= 1;  // player 1 wins the point
             end
             else
