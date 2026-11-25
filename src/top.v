@@ -23,13 +23,17 @@ wire [8:0] p2x = player2xposition;   // 272
 
 wire serve;                  // game.v -> ball.v
 wire p1scores, p2scores;     // ball.v -> game.v
+wire [2:0] score1, score2;   // game.v -> HEX display (step 5), 0 to 5
+wire gameover;               // game.v: 1 once someone has winningscore points
+wire winner;                 // game.v: 0 = player 1 won, 1 = player 2 won
 
 ball b(.clk(clk), .reset(reset), .frametick(frametick), .serve(serve),
        .ballx(ballx), .bally(bally), .p1scores(p1scores), .p2scores(p2scores));
 
 // the referee: waits pointpause frames after each point, then serves
 game g(.clk(clk), .reset(reset), .frametick(frametick),
-       .p1scores(p1scores), .p2scores(p2scores), .serve(serve));
+       .p1scores(p1scores), .p2scores(p2scores), .serve(serve),
+       .score1(score1), .score2(score2), .gameover(gameover), .winner(winner));
 
 // KEYs are 0 when pressed, so ~KEY = 1 when pressed
 player p1(.clk(clk), .reset(reset), .frametick(frametick), .jump(~KEY[0]), .playery(p1y));

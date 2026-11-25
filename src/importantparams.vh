@@ -11,3 +11,4 @@ localparam ballvelocityx=32;// 1/16 px per frame (2 pixels per frame)
 localparam bouncevelocity=100;// 1/16 px per frame 
 localparam jumpvelocity=64;// 1/16 px per frame
 localparam pointpause=60;// frames to wait after a point before the next serve
+localparam winningscore=5;
