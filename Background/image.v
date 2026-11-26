@@ -1,4 +1,4 @@
-module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, KEY, 
+module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, frametick, KEY, SW,
                VGA_R, VGA_G, VGA_B, VGA_HS, VGA_VS, VGA_BLANK_N, 
                VGA_SYNC_N, VGA_CLK);
     input  wire CLOCK_50;
@@ -9,11 +9,13 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, KEY,
     input       [9:0] p2_x;
     input       [8:0] p2_y;
     input  wire [3:0] KEY;
+    input  wire [9:0] SW; 
+    output wire frametick; 
     output wire [7:0] VGA_R, VGA_G, VGA_B;
     output wire VGA_HS, VGA_VS, VGA_BLANK_N, VGA_SYNC_N, VGA_CLK;
 
     // ADD A SWITCH THAT CAN CHANGE THE PLAYER ICONS
-    wire Resetn = KEY[0];
+    wire Resetn = SW[9];
 
     reg [8:0] x;  
     reg [7:0] y;
@@ -121,6 +123,8 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, KEY,
             count <= count + 1;
         end
     end
+
+    assign frametick = (count == 20'd833332);
 
     // Output logic
     always @(posedge CLOCK_50) begin
@@ -763,26 +767,29 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, KEY,
         inCLOUD <= (y_Q == SKY && stage == 2);
     end
 
-        vga_adapter VGA (
-        .resetn(Resetn), .clock(CLOCK_50),
-        .color((inSPRITES && colour_sel == 4'd6) ? colour :
-               (inSPRITES && colour_sel == 4'd7) ? cc :
-               (inSPRITES && colour_sel == 4'd5) ? redraw_c :
-               (inCLOUD) ? cc : ((inBUILDINGS) ? buildings_c : ((inSPRITES && colour_sel == 0) ? p1c : 
-               ((inSPRITES && colour_sel == 1) ? p2c : ((inSPRITES && colour_sel == 2) ? bc : ((inSPRITES && colour_sel == 3) ? r1c :
-               ((inSPRITES && colour_sel == 4) ? r2c : (colour)))))))),
-        .x(x), .y(y),
-        .write((inSPRITES && colour_sel == 4'd6) ||
-               (inSPRITES && colour_sel == 4'd7 && cc != 9'h1C7) ||
-               (inSPRITES && colour_sel == 4'd5) ||
-               (y_Q == SKY && stage == 3'd1) || (inCLOUD && cc != 9'h1C7) ||
-               (y_Q == GROUND && stage == 3'd1) || (inBUILDINGS && buildings_c != 9'h1C7) ||
-               (inSPRITES && colour_sel == 0 && p1c != 9'h1C7) || (inSPRITES && colour_sel == 1 && p2c != 9'h1C7) ||
-               (inSPRITES && colour_sel == 2 && bc != 9'h1C7) || (inSPRITES && colour_sel == 3 && r1c != 9'h1C7) ||
-               (inSPRITES && colour_sel == 4 && r2c != 9'h1C7)),
-        .VGA_R(VGA_R), .VGA_G(VGA_G), .VGA_B(VGA_B),
-        .VGA_HS(VGA_HS), .VGA_VS(VGA_VS),
-        .VGA_BLANK_N(VGA_BLANK_N), .VGA_SYNC_N(VGA_SYNC_N), .VGA_CLK(VGA_CLK));
+    vga_adapter VGA (
+    .resetn(Resetn), .clock(CLOCK_50),
+    .color((inSPRITES && colour_sel == 4'd6) ? colour :
+            (inSPRITES && colour_sel == 4'd7) ? cc :
+            (inSPRITES && colour_sel == 4'd5) ? redraw_c :
+            (inCLOUD) ? cc : ((inBUILDINGS) ? buildings_c : ((inSPRITES && colour_sel == 0) ? p1c : 
+            ((inSPRITES && colour_sel == 1) ? p2c : ((inSPRITES && colour_sel == 2) ? bc : ((inSPRITES && colour_sel == 3) ? r1c :
+            ((inSPRITES && colour_sel == 4) ? r2c : (colour)))))))),
+    .x(x), .y(y),
+    .write((inSPRITES && colour_sel == 4'd6) ||
+            (inSPRITES && colour_sel == 4'd7 && cc != 9'h1C7) ||
+            (inSPRITES && colour_sel == 4'd5) ||
+            (y_Q == SKY && stage == 3'd1) || (inCLOUD && cc != 9'h1C7) ||
+            (y_Q == GROUND && stage == 3'd1) || (inBUILDINGS && buildings_c != 9'h1C7) ||
+            (inSPRITES && colour_sel == 0 && p1c != 9'h1C7) || (inSPRITES && colour_sel == 1 && p2c != 9'h1C7) ||
+            (inSPRITES && colour_sel == 2 && bc != 9'h1C7) || (inSPRITES && colour_sel == 3 && r1c != 9'h1C7) ||
+            (inSPRITES && colour_sel == 4 && r2c != 9'h1C7)),
+    .VGA_R(VGA_R), .VGA_G(VGA_G), .VGA_B(VGA_B),
+    .VGA_HS(VGA_HS), .VGA_VS(VGA_VS),
+    .VGA_BLANK_N(VGA_BLANK_N), .VGA_SYNC_N(VGA_SYNC_N), .VGA_CLK(VGA_CLK));
+
+    defparam VGA.RESOLUTION       = "320x240";
+    defparam VGA.COLOR_DEPTH      = 9;
 endmodule
 
 module rom (address, clock, q);
