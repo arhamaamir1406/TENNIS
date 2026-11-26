@@ -14,8 +14,7 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, frametick, KEY,
     output wire [7:0] VGA_R, VGA_G, VGA_B;
     output wire VGA_HS, VGA_VS, VGA_BLANK_N, VGA_SYNC_N, VGA_CLK;
 
-    // ADD A SWITCH THAT CAN CHANGE THE PLAYER ICONS
-    wire Resetn = ~SW[9];   // SW[9] up = reset (same as top.v), Resetn is 0 during reset
+    wire Resetn = ~SW[9];
 
     reg [8:0] x;  
     reg [7:0] y;

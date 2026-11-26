@@ -1,0 +1,6 @@
+
+sim/work/
+*.wlf
+wlf*
+transcript
+sim/_to_delete/

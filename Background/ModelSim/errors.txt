@@ -1,0 +1,14 @@
+1. scx was too small was it only went to 127 and never reached the point it needed
+   to switch states
+2. The sky state is drawing the cloud but it still draws when the colour is magenta
+3. sbuildings_x and sbuildings_y are not initialized so they need to be added to the 
+   reset
+4. sbuilding_x register and other are too small as they were modelled on the sprites
+   but they need to hold x and y for whole screen so sbuildings_y never updates so
+   state never updates
+5. sr2x and sr2y are not set and the SPRITES1 next state condition doesn't check state
+   so it goes to X 
+6. The state goes from 0 -> 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 4 -> 5 successfully
+7. The p1x and bx increment when frametick goes 1
+8. The write is low when state is SPRITES2 and stage is 1 so it is on player where the
+   colour for it is 1c7
