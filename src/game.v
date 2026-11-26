@@ -74,3 +74,29 @@ always @(posedge clk) begin
 end
 
 endmodule
+
+
+
+module hexdisplay (number, segments);
+    input  [2:0] number;
+    output [6:0] segments;
+
+    wire c2;
+    wire c1;
+    wire c0;
+    wire [6:0] chars;
+
+    assign c2 = number[2];
+    assign c1 = number[1];
+    assign c0 = number[0];
+
+    assign chars[6] = c2 | c1;                          // middle bar for 2 3 4 5
+    assign chars[5] = c2 | (~c1 & ~c0);                 // top left bar for 0 4 5
+    assign chars[4] = ~c2 & ~c0;                        // bottom left bar for 0 2
+    assign chars[3] = c1 | (~c2 & ~c0) | (c2 & c0);     // bottom bar for 0 2 3 5
+    assign chars[2] = ~c1 | c0;                         // bottom right bar for 0 1 3 4 5
+    assign chars[1] = ~c2 | ~c0;                        // top right bar for 0 1 2 3 4
+    assign chars[0] = c1 | (~c2 & ~c0) | (c2 & c0);     // top bar for 0 2 3 5
+
+    assign segments = ~chars;
+endmodule

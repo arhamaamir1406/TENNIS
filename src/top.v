@@ -1,42 +1,61 @@
 // SW[9] = reset
  //KEY[0] = player 1 jump, KEY[3] = player 2 jump
-// screen is 320x240 
-module top(CLOCK_50, SW, KEY, VGA_R, VGA_G, VGA_B, VGA_HS, VGA_VS, VGA_BLANK_N, VGA_SYNC_N, VGA_CLK);
+// HEX5 = player 1 score, HEX0 = player 2 score
+// LEDR[9] = player 1 won, LEDR[0] = player 2 won
+// screen is 320x240
+module top(CLOCK_50, SW, KEY, HEX0, HEX1, HEX2, HEX3, HEX4, HEX5, LEDR,
+           VGA_R, VGA_G, VGA_B, VGA_HS, VGA_VS, VGA_BLANK_N, VGA_SYNC_N, VGA_CLK);
 `include "importantparams.vh"
 
 input CLOCK_50;
 input [9:0] SW;
 input [3:0] KEY;
+output [6:0] HEX0, HEX1, HEX2, HEX3, HEX4, HEX5;
+output [9:0] LEDR;
 output [7:0] VGA_R, VGA_G, VGA_B;
 output VGA_HS, VGA_VS, VGA_BLANK_N, VGA_SYNC_N, VGA_CLK;
 
 wire clk = CLOCK_50;
 wire reset = SW[9];
 
-wire frametick;              // from vga_min-> 1 for one clock, 60 times a second
-wire [8:0] ballx;            // ball topleft corner in pixels (x is 0-319 so 9 bits)
-wire [7:0] bally;            //                               (y is 0-239 so 8 bits)
-wire [7:0] p1y, p2y;         // players top in pixels (their x never changes)
-
+wire frametick;              
+wire [8:0] ballx;            
+wire [7:0] bally;                                           
+wire [7:0] p1y, p2y;        
 wire [8:0] p1x = player1xposition;   // 32
 wire [8:0] p2x = player2xposition;   // 272
 
 wire serve;                  // game.v -> ball.v
 wire p1scores, p2scores;     // ball.v -> game.v
-wire [2:0] score1, score2;   // game.v -> HEX display (step 5), 0 to 5
-wire gameover;               // game.v: 1 once someone has winningscore points
-wire winner;                 // game.v: 0 = player 1 won, 1 = player 2 won
+wire [2:0] score1, score2;   
+wire gameover;               // game.v 1 once someone has winningscore points
+wire winner;                 // game.v 0 = player 1 won 1 = player 2 won
 
-// the ball needs the players' heights to know where their racquets are
+
 ball b(.clk(clk), .reset(reset), .frametick(frametick), .serve(serve), .p1y(p1y), .p2y(p2y),
        .ballx(ballx), .bally(bally), .p1scores(p1scores), .p2scores(p2scores));
 
-// the referee: waits pointpause frames after each point, then serves
+
 game g(.clk(clk), .reset(reset), .frametick(frametick),
        .p1scores(p1scores), .p2scores(p2scores), .serve(serve),
        .score1(score1), .score2(score2), .gameover(gameover), .winner(winner));
 
-// KEYs are 0 when pressed, so ~KEY = 1 when pressed
+// scores on the outside displays player 1 on the left (HEX5) player 2 on the right (HEX0)
+hexdisplay h1(.number(score1), .segments(HEX5));
+hexdisplay h2(.number(score2), .segments(HEX0));
+
+
+assign HEX1 = 7'b1111111;
+assign HEX2 = 7'b1111111;
+assign HEX3 = 7'b1111111;
+assign HEX4 = 7'b1111111;
+
+
+assign LEDR[9] = gameover & ~winner;   // player 1 won (left LED)
+assign LEDR[0] = gameover & winner;    // player 2 won (right LED)
+assign LEDR[8:1] = 8'b0;               // the other LEDs stay off
+
+
 player p1(.clk(clk), .reset(reset), .frametick(frametick), .jump(~KEY[0]), .playery(p1y));
 player p2(.clk(clk), .reset(reset), .frametick(frametick), .jump(~KEY[3]), .playery(p2y));
 
