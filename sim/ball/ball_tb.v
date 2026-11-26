@@ -6,10 +6,14 @@ module ball_tb();
 reg clk;
 reg reset;
 reg frametick;
+reg serve;                 // the testbench plays game.v's job: it sends the serve by hand
+reg [7:0] p1y, p2y;        // the testbench plays player.v's job: it sets the players' heights by hand
 wire [8:0] ballx;
 wire [7:0] bally;
+wire p1scores, p2scores;   // 1 for one clock when a player wins the point
 
-ball test(.clk(clk), .reset(reset), .frametick(frametick), .ballx(ballx), .bally(bally));
+ball test(.clk(clk), .reset(reset), .frametick(frametick), .serve(serve), .p1y(p1y), .p2y(p2y),
+          .ballx(ballx), .bally(bally), .p1scores(p1scores), .p2scores(p2scores));
 
 // clock flips every 10 ns
 //clock cycle every 20 ns
@@ -30,16 +34,56 @@ initial frame = 0;
 always @(posedge clk)
     if (frametick) frame <= frame + 1;
 
-// height of the ball above the ground in pixels (bally grows downward so flip by subtracting bally to make the graph look like a real bounce)
-wire [7:0] height;   // 0 on the ground, 212 at the very top
-assign height = (groundstart - ballsize) - bally;
+// testbench only: add up the 1-clock score pulses so they are easy to see when zoomed out
+integer p1points, p2points;
+initial begin
+    p1points = 0;
+    p2points = 0;
+end
+always @(posedge clk) begin
+    if (p1scores) p1points <= p1points + 1;
+    if (p2scores) p2points <= p2points + 1;
+end
 
 initial begin
+    serve = 0;
+    p1y = 200;            // testbench trick: both players pushed below the ground (y 200 to 251),
+    p2y = 200;            // so their racquets can never touch the ball and parts 1-4 give the same results as step 1
     reset = 1;
-    #40 reset = 0;        // hold reset for 2 clock edges then let the ball go
-    #40000 reset = 1;     // 500 frames later press reset again
-    #40 reset = 0;        
-    #4000 $stop;         
+    #40 reset = 0;        // hold reset for 2 clock edges then let the ball go (frame 0)
+
+    // 1) the ball moves right and reaches the right wall at frame 78:
+    //    p1scores is 1 for one clock and the ball freezes there
+
+    // 2) frame 100: serve. the ball goes back to the middle and moves LEFT
+    //    (toward player 1, who just won). it reaches the left wall at frame 178: p2scores
+    wait (frame == 100);
+    @(negedge clk) serve = 1;   // change inputs on the falling edge so the next rising edge sees a clean 1
+    @(negedge clk) serve = 0;   // serve is 1 for exactly one clock, the same as game.v will do
+
+    // 3) frame 200: serve again. the ball moves RIGHT and reaches the right wall at frame 278: p1scores
+    wait (frame == 200);
+    @(negedge clk) serve = 1;
+    @(negedge clk) serve = 0;
+
+    // 4) frame 300: reset while the ball is frozen. it must start moving again without a serve
+    //    (goes right, reaches the right wall at frame 378)
+    wait (frame == 300);
+    @(negedge clk) reset = 1;
+    @(negedge clk) reset = 0;
+
+    // 5) frame 400: both racquets raised to y 100 (like both players in the air) and reset.
+    //    now the ball hits them: P2's racquet at frame 452, P1's at 552, P2's at 652.
+    //    hitp2/hitp1 stay 1 for 2 frames each time, but left only flips on the first one,
+    //    and nobody scores (p1points and p2points don't change after frame 400)
+    wait (frame == 400);
+    p1y = 100;
+    p2y = 100;
+    @(negedge clk) reset = 1;
+    @(negedge clk) reset = 0;
+
+    wait (frame == 700);
+    $stop;
 end
 
 endmodule

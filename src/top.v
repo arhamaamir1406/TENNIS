@@ -1,7 +1,6 @@
-// SW[9] = reset
- //KEY[0] = player 1 jump, KEY[3] = player 2 jump
-// HEX5 = player 1 score, HEX0 = player 2 score
-// LEDR[9] = player 1 won, LEDR[0] = player 2 won
+// SW[9] = reset 
+// KEY[3] = player 1 jumpKEY[0] = player 2 jump (right button)
+// LEDR[9] = player 1 won LEDR[0] = player 2 won
 // screen is 320x240
 module top(CLOCK_50, SW, KEY, HEX0, HEX1, HEX2, HEX3, HEX4, HEX5, LEDR,
            VGA_R, VGA_G, VGA_B, VGA_HS, VGA_VS, VGA_BLANK_N, VGA_SYNC_N, VGA_CLK);
@@ -16,9 +15,18 @@ output [7:0] VGA_R, VGA_G, VGA_B;
 output VGA_HS, VGA_VS, VGA_BLANK_N, VGA_SYNC_N, VGA_CLK;
 
 wire clk = CLOCK_50;
-wire reset = SW[9];
 
-wire frametick;              
+wire frametick;
+
+reg [7:0] startcount;        
+always @(posedge clk) begin
+    if (SW[9])
+        startcount <= 0;
+    else if (frametick && startcount != startpause)
+        startcount <= startcount + 1;
+end
+wire reset = SW[9] || (startcount != startpause);   
+
 wire [8:0] ballx;            
 wire [7:0] bally;                                           
 wire [7:0] p1y, p2y;        
@@ -56,8 +64,9 @@ assign LEDR[0] = gameover & winner;    // player 2 won (right LED)
 assign LEDR[8:1] = 8'b0;               // the other LEDs stay off
 
 
-player p1(.clk(clk), .reset(reset), .frametick(frametick), .jump(~KEY[0]), .playery(p1y));
-player p2(.clk(clk), .reset(reset), .frametick(frametick), .jump(~KEY[3]), .playery(p2y));
+
+player p1(.clk(clk), .reset(reset), .frametick(frametick), .jump(~KEY[3]), .playery(p1y));
+player p2(.clk(clk), .reset(reset), .frametick(frametick), .jump(~KEY[0]), .playery(p2y));
 
 vga_min screen(.CLOCK_50(clk), .SW(SW), .KEY(KEY),
                .ball_x(ballx), .ball_y(bally),

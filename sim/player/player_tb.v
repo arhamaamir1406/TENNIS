@@ -28,10 +28,6 @@ initial frame = 0;
 always @(posedge clk)
     if (frametick) frame <= frame + 1;
 
-// how high the player is above the ground in pixels (0 = standing)
-wire [7:0] height;   // 0 standing, 168 at the ceiling
-assign height = (groundstart - playerheight) - playery;
-
 initial begin
     jump = 0;
     reset = 1;
