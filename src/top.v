@@ -59,7 +59,7 @@ assign LEDR[8:1] = 8'b0;               // the other LEDs stay off
 player p1(.clk(clk), .reset(reset), .frametick(frametick), .jump(~KEY[0]), .playery(p1y));
 player p2(.clk(clk), .reset(reset), .frametick(frametick), .jump(~KEY[3]), .playery(p2y));
 
-vga_min screen(.CLOCK_50(clk), .reset(reset),
+vga_min screen(.CLOCK_50(clk), .SW(SW), .KEY(KEY),
                .ball_x(ballx), .ball_y(bally),
                .p1_x(p1x), .p1_y(p1y), .p2_x(p2x), .p2_y(p2y),
                .frametick(frametick),
