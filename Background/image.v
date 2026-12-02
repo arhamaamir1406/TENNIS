@@ -73,16 +73,20 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, frametick, KEY,
         end
     end
 
+    reg [2:0] vs_sync;
+    always @(posedge CLOCK_50) vs_sync <= {vs_sync[1:0], VGA_VS};
+    wire frame_start = vs_sync[2] & ~vs_sync[1];
+
     // Next state logic
     always @(*) begin
         case (y_Q)
             SKY: Y_D = (scx == cx + CLOUD_WIDTH - 1 && scy == cy + CLOUD_HEIGHT - 1 && stage == 2) ? GROUND : SKY;
             GROUND: Y_D = (x == 9'd319 && y == 9'd239) ? BUILDINGS : GROUND;
             BUILDINGS: Y_D = (sbuildings_x == 9'd319 && sbuildings_y == 8'd199) ? SPRITES1 : BUILDINGS;
-            SPRITES1: Y_D = (sr2x == p2x - 1 && sr2y == p2y + RACQUET_HEIGHT - 1 && stage == 5) ? REDRAW : SPRITES1;
+            SPRITES1: Y_D = (sr2x == p2x - 1 && sr2y == p2y + RACQUET_HEIGHT - 1 && stage == 5) ? Z : SPRITES1;
             REDRAW: Y_D = (sr2x == r2x_l + RACQUET_WIDTH - 1 && sr2y == r2y_l + RACQUET_HEIGHT - 1 && stage == 5) ? SPRITES2 : REDRAW;
             SPRITES2: Y_D = (sr2x == p2x - 1 && sr2y == p2y + RACQUET_HEIGHT - 1 && stage == 5) ? Z : SPRITES2;
-            Z: Y_D = (count == 20'd833332) ? REDRAW : Z;
+            Z: Y_D = frame_start ? SKY : Z;
             default: Y_D = SKY;
         endcase
 
@@ -101,7 +105,7 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, frametick, KEY,
 
     // Counter
     always @(posedge CLOCK_50) begin
-        if (~Resetn || count == 20'd833332) begin
+        if (~Resetn || frame_start) begin
             count <= 0;
             p1x <= p1_x;
             p1y <= p1_y;
@@ -123,7 +127,7 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, frametick, KEY,
         end
     end
 
-    assign frametick = (count == 20'd833332);
+    assign frametick = frame_start;
 
     // Output logic
     always @(posedge CLOCK_50) begin
