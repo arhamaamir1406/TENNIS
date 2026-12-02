@@ -74,8 +74,15 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, frametick, KEY,
     end
 
     reg [2:0] vs_sync;
-    always @(posedge CLOCK_50) vs_sync <= {vs_sync[1:0], VGA_VS};
-    wire frame_start = vs_sync[2] & ~vs_sync[1];
+    reg [19:0] vs_delay;
+    always @(posedge CLOCK_50) begin
+        vs_sync <= {vs_sync[1:0], VGA_VS};
+        if (vs_sync[2] & ~vs_sync[1])
+            vs_delay <= 20'd1;
+        else if (vs_delay != 0)
+            vs_delay <= (vs_delay == 20'd755200) ? 20'd0 : vs_delay + 1;
+    end
+    wire frame_start = (vs_delay == 20'd755200);
 
     // Next state logic
     always @(*) begin
