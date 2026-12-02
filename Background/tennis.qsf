@@ -790,6 +790,11 @@ set_global_assignment -name VERILOG_FILE ../src/ball.v
 set_global_assignment -name VERILOG_FILE ../src/player.v
 set_global_assignment -name VERILOG_FILE ../src/game.v
 set_global_assignment -name VERILOG_FILE image.v
+# ---- PS/2 keyboard (Tej's ps2_keys + Altera UP PS/2 controller) ----
+set_global_assignment -name VERILOG_FILE ps2_keys.v
+set_global_assignment -name VERILOG_FILE PS2_Controller.v
+set_global_assignment -name VERILOG_FILE Altera_UP_PS2_Data_In.v
+set_global_assignment -name VERILOG_FILE Altera_UP_PS2_Command_Out.v
 # ---- vga_adapter (Tej's copy: 640x480, 9-bit colour) ----
 set_global_assignment -name VERILOG_FILE vga_adapter.v
 set_global_assignment -name VERILOG_FILE vga_address_translator.v

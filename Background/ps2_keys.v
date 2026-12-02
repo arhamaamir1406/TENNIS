@@ -1,8 +1,8 @@
 module ps2_keys (
     input        CLOCK_50,
     input        reset,
-    input        PS2_CLK,
-    input        PS2_DAT,
+    inout        PS2_CLK,
+    inout        PS2_DAT,
     output       w_click,
     output       up_click
 );

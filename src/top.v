@@ -1,9 +1,10 @@
 // SW[9] = reset 
-// KEY[3] = player 1 jumpKEY[0] = player 2 jump (right button)
+// player 1 jump = W key or KEY[3]    player 2 jump = Up arrow or KEY[0] (buttons kept as a backup)
 // LEDR[9] = player 1 won LEDR[0] = player 2 won
 // screen is 320x240
 module top(CLOCK_50, SW, KEY, HEX0, HEX1, HEX2, HEX3, HEX4, HEX5, LEDR,
-           VGA_R, VGA_G, VGA_B, VGA_HS, VGA_VS, VGA_BLANK_N, VGA_SYNC_N, VGA_CLK);
+           VGA_R, VGA_G, VGA_B, VGA_HS, VGA_VS, VGA_BLANK_N, VGA_SYNC_N, VGA_CLK,
+           PS2_CLK, PS2_DAT);
 `include "importantparams.vh"
 
 input CLOCK_50;
@@ -13,6 +14,7 @@ output [6:0] HEX0, HEX1, HEX2, HEX3, HEX4, HEX5;
 output [9:0] LEDR;
 output [7:0] VGA_R, VGA_G, VGA_B;
 output VGA_HS, VGA_VS, VGA_BLANK_N, VGA_SYNC_N, VGA_CLK;
+inout PS2_CLK, PS2_DAT;     // keyboard port 
 
 wire clk = CLOCK_50;
 
@@ -65,8 +67,14 @@ assign LEDR[8:1] = 8'b0;               // the other LEDs stay off
 
 
 
-player p1(.clk(clk), .reset(reset), .frametick(frametick), .jump(~KEY[3]), .playery(p1y));
-player p2(.clk(clk), .reset(reset), .frametick(frametick), .jump(~KEY[0]), .playery(p2y));
+//  w_click / up_click are 1 for one clock when the key is pressed
+wire w_click, up_click;
+ps2_keys kb(.CLOCK_50(clk), .reset(SW[9]), .PS2_CLK(PS2_CLK), .PS2_DAT(PS2_DAT),
+            .w_click(w_click), .up_click(up_click));
+
+
+player p1(.clk(clk), .reset(reset), .frametick(frametick), .jump(~KEY[3] | w_click),  .playery(p1y));
+player p2(.clk(clk), .reset(reset), .frametick(frametick), .jump(~KEY[0] | up_click), .playery(p2y));
 
 vga_min screen(.CLOCK_50(clk), .SW(SW), .KEY(KEY),
                .ball_x(ballx), .ball_y(bally),
