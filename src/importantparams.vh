@@ -16,3 +16,7 @@ localparam startpause=240;// frames to wait after reset
 localparam racquetwidth=6;
 localparam racquetheight=52;
 localparam courtlength=280;
+localparam sweettop=11;// power shot zone-> middle of the strings starts 11 rows below the top of the racquet
+localparam sweetbottom=18;// and ends 18 rows below the top 
+localparam powerspeed=64;// 1/16 px per frame (4 pixels per frame
+localparam powerpause=30;// frames the ball stops on the racquet before a power shot (half a second

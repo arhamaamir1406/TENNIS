@@ -82,7 +82,19 @@ initial begin
     @(negedge clk) reset = 1;
     @(negedge clk) reset = 0;
 
+    // 6) frame 700: POWER SHOT. P2 in the air at y 125 and reset (ball goes right again).
+    //    frame 752: the ball's middle (136+4 = 140) is on P2's strings rows 11-18 (136-143) -> sweet2 = 1:
+    //    power = 1 and the ball stops for 30 frames (freeze counts 30 -> 0, frames 753-782)
+    //    then flies LEFT flat (bally stays 136) at 4 px per frame (speedx = 64).
+    //    frame 833: P1 (in the air at y 140, ball middle 140 is NOT on rows 151-158) hits it normally:
+    //    power goes back to 0, the ball drops from 136, bounces and moves right at 2 px per frame
     wait (frame == 700);
+    p1y = 140;
+    p2y = 125;
+    @(negedge clk) reset = 1;
+    @(negedge clk) reset = 0;
+
+    wait (frame == 950);
     $stop;
 end
 

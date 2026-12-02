@@ -20,8 +20,16 @@ localparam racquet2left = player2xposition - racquetwidth;
 //first check is to see if the left edge of the ball has gone past the right edge of the racquet and the right edg eof the ball hasnt gone past the left edge of the racqure
 wire hitp1 = (ballx < racquet1left + racquetwidth) && (ballx + ballsize > racquet1left)
           && (bally < p1y + racquetheight)         && (bally + ballsize > p1y);//The ball's top is above the racquet's bottom and its bottom is below the racquets top
-wire hitp2 = (ballx < racquet2left + racquetwidth) && (ballx + ballsize > racquet2left) 
+wire hitp2 = (ballx < racquet2left + racquetwidth) && (ballx + ballsize > racquet2left)
           && (bally < p2y + racquetheight)         && (bally + ballsize > p2y);
+
+// power shot check: the middle of the ball is on the middle of the strings AND that player is in the air
+// standingy = top of a player standing on the ground
+//(row 11-18 below the racquet top is the sweetspot)
+//first two checks ask whether the centre of the ball is between rows 11 and 18 of the racquet
+localparam standingy = groundstart - playerheight;
+wire sweet1 = (bally + ballsize/2 >= p1y + sweettop) && (bally + ballsize/2 <= p1y + sweetbottom) && (p1y < standingy);
+wire sweet2 = (bally + ballsize/2 >= p2y + sweettop) && (bally + ballsize/2 <= p2y + sweetbottom) && (p2y < standingy);
 
 localparam resetstartx = (screenwidthpixels / 2 - ballsize / 2) * 16; //resets at pixel 156 (middle of the screen)
 localparam resetstarty = 80 * 16;   // starts at pixel 80 then falls
@@ -31,9 +39,17 @@ reg [15:0] vy;      //store vertical speed 1/16 px per frame
 reg up;             // 1 = moving up 0 = moving down
 reg left;           // 1= moving left 0 = moving right
 reg inplay;         // 1 = ball is movin 0 = point is over and the ball waits for a serve
+reg power;          // 1 = power shot
+reg [5:0] freeze;   // frames left that the ball stays stopped 
+
+// sideways speed
+reg [7:0] speedx;
+always @(*) begin
+    if (power) speedx = powerspeed;
+    else       speedx = ballvelocityx;
+end
 
 always @(posedge clk) begin
-    // the scores are 0 on every clock. the wall checks below set one of them to 1and with <= the last assignment wins, so they are 1 for exactly one clock
     p1scores <= 0;
     p2scores <= 0;
 
@@ -44,6 +60,8 @@ always @(posedge clk) begin
         up <= 0;
         left<= 0;
         inplay <= 1;    // ball starts moving as soon as reset is let go
+        power <= 0;     // normal speed
+        freeze <= 0;    // not stopped
     end
     else if (serve) begin   // new point ball goes back to the middle and falls again
         x <= resetstartx;
@@ -51,57 +69,79 @@ always @(posedge clk) begin
         vy <= 0;
         up <= 0;
         inplay <= 1;
+        power <= 0;     // a power shot never carries over into the next point
+        freeze <= 0;
         // left is not changedthe wall already flipped it so the serve goes toward the player who won the point
     end
-    else if (frametick && inplay) begin 
-        //vertical movement
-        if (up) begin
-            if (vy > gravity) begin          // ball rising and gravity slows it
-                vy <= vy - gravity;
-                y  <= y - (vy - gravity);
+    else if (frametick && freeze != 0)   // ball is stopped on the racquet before a power shot
+        freeze <= freeze - 1;            // count down one frame
+    else if (frametick && inplay) begin
+        //vertical movement (skipped during a power shot)
+        if (!power) begin
+            if (up) begin
+                if (vy > gravity) begin          // ball rising and gravity slows it
+                    vy <= vy - gravity;
+                    y  <= y - (vy - gravity);
+                end
+                else begin                       // speed is 0 at top of the bounce
+                    vy <= 0;
+                    up <= 0;
+                end
             end
-            else begin                       // speed is 0 at top of the bounce
-                vy <= 0;
-                up <= 0;
-            end
-        end
-        else begin //up=0 so falling
-            if (y + vy + gravity >= balllowesty) begin   // would reach the ground
-                y  <= balllowesty;
-                vy <= bouncevelocity;
-                up <= 1;//goes back to rising (bouncing)
-            end
-            else begin                 // still falling so gravity speeds it up
-                vy <= vy + gravity;
-                y  <= y + vy + gravity;
+            else begin //up=0 so falling
+                if (y + vy + gravity >= balllowesty) begin   // would reach the ground
+                    y  <= balllowesty;
+                    vy <= bouncevelocity;
+                    up <= 1;//goes back to rising (bouncing)
+                end
+                else begin                 // still falling so gravity speeds it up
+                    vy <= vy + gravity;
+                    y  <= y + vy + gravity;
+                end
             end
         end
 
         // horizontal movement
-        //ballvelocityx is how much x changes per frame (32 sub pixels = 2 pixels)
+        //speedx is how much x changes per frame 
         if (left) begin
-            if (hitp1)
+            if (hitp1) begin
                 left <= 0;      // hit player 1 racquet go right
-            else if (x <= ballvelocityx) begin    // next step would reach the left wall. is the ball within 2 pixels (32/16) of the left wall
+                power <= sweet1;            // 1 = power shot, 0 = normal shot (also ends an incoming power shot)
+                if (sweet1) begin
+                    freeze <= powerpause;   // stop on the racquet for half a second first
+                    y  <= y;                // stay exactly where it touched the strings
+                    vy <= 0;                // no bounce
+                    up <= 0;
+                end
+            end
+            else if (x <= speedx) begin    // next step would reach the left wall
                 x    <= 0;
                 left <= 0;      // next serve goes right
                 inplay <= 0;    // point over the ball got past player 1
                 p2scores <= 1;  // player 2 wins the point
             end
             else
-                x <= x - ballvelocityx; //move left 32
+                x <= x - speedx; //move left
         end
         else begin
-            if (hitp2)
-                left <= 1;      // hit player 2 raccquet go right
-            else if (x + ballvelocityx >= ballearliestx) begin   // would reach the right wall
+            if (hitp2) begin
+                left <= 1;      // hit player 2 raccquet go left
+                power <= sweet2;
+                if (sweet2) begin
+                    freeze <= powerpause;
+                    y  <= y;
+                    vy <= 0;
+                    up <= 0;
+                end
+            end
+            else if (x + speedx >= ballearliestx) begin   // would reach the right wall
                 x    <= ballearliestx;
                 left <= 1;      // next serve goes left
                 inplay <= 0;    // point over the ball got past player 2
                 p1scores <= 1;  // player 1 wins the point
             end
             else
-                x <= x + ballvelocityx;//continue moving right
+                x <= x + speedx;//continue moving right
         end
     end
 end

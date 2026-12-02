@@ -12,6 +12,12 @@ add wave -label p1y -radix unsigned /ball_tb/p1y
 add wave -label p2y -radix unsigned /ball_tb/p2y
 add wave -label hitp1 /ball_tb/test/hitp1
 add wave -label hitp2 /ball_tb/test/hitp2
+add wave -divider "power shot"
+add wave -label sweet1 /ball_tb/test/sweet1
+add wave -label sweet2 /ball_tb/test/sweet2
+add wave -label power  /ball_tb/test/power
+add wave -label freeze -radix unsigned /ball_tb/test/freeze
+add wave -label speedx -radix unsigned /ball_tb/test/speedx
 add wave -divider "points"
 add wave -label p1scores  /ball_tb/p1scores
 add wave -label p2scores  /ball_tb/p2scores
