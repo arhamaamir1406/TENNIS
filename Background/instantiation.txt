@@ -1,0 +1,10 @@
+wire w_click, up_click;
+
+ps2_keys kb (
+    .CLOCK_50(CLOCK_50),
+    .reset   (SW[9]),      It takes active high, so reverse reset signal
+    .PS2_CLK (PS2_CLK),
+    .PS2_DAT (PS2_DAT),
+    .w_click (w_click),
+    .up_click(up_click)
+);
