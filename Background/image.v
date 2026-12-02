@@ -787,8 +787,8 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, frametick, KEY,
     .VGA_HS(VGA_HS), .VGA_VS(VGA_VS),
     .VGA_BLANK_N(VGA_BLANK_N), .VGA_SYNC_N(VGA_SYNC_N), .VGA_CLK(VGA_CLK));
 
-    defparam VGA.RESOLUTION       = "320x240";
-    defparam VGA.COLOR_DEPTH      = 9;
+    defparam VGA.RESOLUTION = "320x240";
+    defparam VGA.COLOR_DEPTH = 9;
 endmodule
 
 module rom (address, clock, q);
