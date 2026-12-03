@@ -45,6 +45,7 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, frametick, KEY,
     localparam TOP_GROUND = 9'b001_001_001;
     localparam BOTTOM_GROUND = 9'b010_010_010;
 
+    localparam FRAME_INIT = 728000;
     localparam PLAYER_WIDTH = 26;
     localparam PLAYER_HEIGHT = 52;
     localparam BALL_WIDTH = 8;
@@ -61,7 +62,7 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, frametick, KEY,
     localparam REDRAW_Y = 0;
 
     parameter SKY = 3'd0, GROUND = 3'd1, BUILDINGS = 3'd2, SPRITES1 = 3'd3,
-              REDRAW = 3'd4, SPRITES2 = 3'd5, Z = 3'd6;
+              Z = 3'd6;
 
     // Register
     always @(posedge CLOCK_50) begin
@@ -77,12 +78,14 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, frametick, KEY,
     reg [19:0] vs_delay;
     always @(posedge CLOCK_50) begin
         vs_sync <= {vs_sync[1:0], VGA_VS};
+        
         if (vs_sync[2] & ~vs_sync[1])
             vs_delay <= 20'd1;
         else if (vs_delay != 0)
-            vs_delay <= (vs_delay == 20'd755200) ? 20'd0 : vs_delay + 1;
+            vs_delay <= (vs_delay == FRAME_INIT) ? 20'd0 : vs_delay + 1;
     end
-    wire frame_start = (vs_delay == 20'd755200);
+
+    wire frame_start = (vs_delay == FRAME_INIT);
 
     // Next state logic
     always @(*) begin
@@ -91,8 +94,6 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, frametick, KEY,
             GROUND: Y_D = (x == 9'd319 && y == 9'd239) ? BUILDINGS : GROUND;
             BUILDINGS: Y_D = (sbuildings_x == 9'd319 && sbuildings_y == 8'd199) ? SPRITES1 : BUILDINGS;
             SPRITES1: Y_D = (sr2x == p2x - 1 && sr2y == p2y + RACQUET_HEIGHT - 1 && stage == 5) ? Z : SPRITES1;
-            REDRAW: Y_D = (sr2x == r2x_l + RACQUET_WIDTH - 1 && sr2y == r2y_l + RACQUET_HEIGHT - 1 && stage == 5) ? SPRITES2 : REDRAW;
-            SPRITES2: Y_D = (sr2x == p2x - 1 && sr2y == p2y + RACQUET_HEIGHT - 1 && stage == 5) ? Z : SPRITES2;
             Z: Y_D = frame_start ? SKY : Z;
             default: Y_D = SKY;
         endcase
@@ -373,320 +374,6 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, frametick, KEY,
                         end
                     endcase
                 end
-                REDRAW: begin
-                    case (stage)
-                        3'd0: begin
-                            scx <= cx_l;
-                            scy <= cy_l;
-                            stage <= 6;
-                        end
-                        3'd6: begin
-                            colour_sel <= 4'd6;
-
-                            if (scx == cx_l + CLOUD_WIDTH - 1) begin
-                                scx <= cx_l;
-
-                                if (scy == cy_l + CLOUD_HEIGHT - 1) begin
-                                    stage <= 1;
-
-                                    scy <= cy_l;
-                                    sp1x <= p1x_l;
-                                    sp1y <= p1y_l;
-                                end
-                                else begin
-                                    scy <= scy + 1;
-                                end
-                            end
-                            else begin
-                                scx <= scx + 1;
-                            end
-
-                            x <= scx;
-                            y <= scy;
-                        end
-                        3'd1: begin
-                            colour_sel <= 4'd5;
-
-                            if (sp1x == p1x_l + PLAYER_WIDTH - 1) begin
-                                sp1x <= p1x_l;
-
-                                if (sp1y == p1y_l + PLAYER_HEIGHT - 1) begin
-                                    stage <= 2;
-                                    
-                                    sp1y <= p1y_l;
-                                    sp2x <= p2x_l;
-                                    sp2y <= p2y_l;
-                                end
-                                else begin
-                                    sp1y <= sp1y + 1;
-                                end
-                            end
-                            else begin
-                                sp1x <= sp1x + 1;
-                            end
-
-                            x <= sp1x;
-                            y <= sp1y;
-                        end
-                        3'd2: begin
-                            colour_sel <= 4'd5;
-
-                            if (sp2x == p2x_l + PLAYER_WIDTH - 1) begin
-                                sp2x <= p2x_l;
-
-                                if (sp2y == p2y_l + PLAYER_HEIGHT - 1) begin
-                                    stage <= 3;
-                                    
-                                    sp2y <= p2y_l;
-                                    sbx <= bx_l;
-                                    sby <= by_l;
-                                end
-                                else begin
-                                    sp2y <= sp2y + 1;
-                                end
-                            end
-                            else begin
-                                sp2x <= sp2x + 1;
-                            end
-
-                            x <= sp2x;
-                            y <= sp2y;
-                        end
-                        3'd3: begin
-                            colour_sel <= 4'd5;
-
-                            if (sbx == bx_l + BALL_WIDTH - 1) begin
-                                sbx <= bx_l;
-
-                                if (sby == by_l + BALL_HEIGHT - 1) begin
-                                    stage <= 4;
-                                    
-                                    sby <= by_l;
-                                    sr1x <= r1x_l;
-                                    sr1y <= r1y_l;
-                                end
-                                else begin
-                                    sby <= sby + 1;
-                                end
-                            end
-                            else begin
-                                sbx <= sbx + 1;
-                            end
-
-                            x <= sbx;
-                            y <= sby;
-                        end
-                        3'd4: begin
-                            colour_sel <= 4'd5;
-
-                            if (sr1x == r1x_l + RACQUET_WIDTH - 1) begin
-                                sr1x <= r1x_l;
-
-                                if (sr1y == r1y_l + RACQUET_HEIGHT - 1) begin
-                                    stage <= 5;
-                                    
-                                    sr1y <= r1y_l;
-                                    sr2x <= r2x_l;
-                                    sr2y <= r2y_l;
-                                end
-                                else begin
-                                    sr1y <= sr1y + 1;
-                                end
-                            end
-                            else begin
-                                sr1x <= sr1x + 1;
-                            end
-
-                            x <= sr1x;
-                            y <= sr1y;
-                        end
-                        3'd5: begin
-                            colour_sel <= 4'd5;
-
-                            if (sr2x == r2x_l + RACQUET_WIDTH - 1) begin
-                                sr2x <= r2x_l;
-
-                                if (sr2y == r2y_l + RACQUET_HEIGHT - 1) begin
-                                    stage <= 0;
-                                    
-                                    sr2y <= r2y_l;
-                                end
-                                else begin
-                                    sr2y <= sr2y + 1;
-                                end
-                            end
-                            else begin
-                                sr2x <= sr2x + 1;
-                            end
-
-                            x <= sr2x;
-                            y <= sr2y;
-                        end
-                    endcase
-                end
-                SPRITES2: begin
-                    case (stage)
-                        3'd0: begin
-                            scx <= cx;
-                            scy <= cy;
-                            stage <= 6;
-                        end
-                        3'd6: begin
-                            colour_sel <= 4'd7;
-
-                            if (scx == cx + CLOUD_WIDTH - 1) begin
-                                scx <= cx;
-
-                                if (scy == cy + CLOUD_HEIGHT - 1) begin
-                                    stage <= 1;
-
-                                    scy <= cy;
-                                    cx_l <= cx;
-                                    cy_l <= cy;
-                                    sp1x <= p1x;
-                                    sp1y <= p1y;
-                                end
-                                else begin
-                                    scy <= scy + 1;
-                                end
-                            end
-                            else begin
-                                scx <= scx + 1;
-                            end
-
-                            x <= scx;
-                            y <= scy;
-                        end
-                        3'd1: begin
-                            colour_sel <= 0;
-
-                            if (sp1x == p1x + PLAYER_WIDTH - 1) begin
-                                sp1x <= p1x;
-
-                                if (sp1y == p1y + PLAYER_HEIGHT - 1) begin
-                                    stage <= 2;
-                                    
-                                    sp1y <= p1y;
-                                    sp2x <= p2x;
-                                    sp2y <= p2y;
-                                end
-                                else begin
-                                    sp1y <= sp1y + 1;
-                                end
-                            end
-                            else begin
-                                sp1x <= sp1x + 1;
-                            end
-
-                            x <= sp1x;
-                            y <= sp1y;
-                        end
-                        3'd2: begin
-                            colour_sel <= 1;
-
-                            if (sp2x == p2x + PLAYER_WIDTH - 1) begin
-                                sp2x <= p2x;
-
-                                if (sp2y == p2y + PLAYER_HEIGHT - 1) begin
-                                    stage <= 3;
-                                    
-                                    sp2y <= p2y;
-                                    sbx <= bx;
-                                    sby <= by;
-                                end
-                                else begin
-                                    sp2y <= sp2y + 1;
-                                end
-                            end
-                            else begin
-                                sp2x <= sp2x + 1;
-                            end
-
-                            x <= sp2x;
-                            y <= sp2y;
-                        end
-                        3'd3: begin
-                            colour_sel <= 2;
-
-                            if (sbx == bx + BALL_WIDTH - 1) begin
-                                sbx <= bx;
-
-                                if (sby == by + BALL_HEIGHT - 1) begin
-                                    stage <= 4;
-                                    
-                                    sby <= by;
-                                    sr1x <= p1x + PLAYER_WIDTH;
-                                    sr1y <= p1y;
-                                end
-                                else begin
-                                    sby <= sby + 1;
-                                end
-                            end
-                            else begin
-                                sbx <= sbx + 1;
-                            end
-
-                            x <= sbx;
-                            y <= sby;
-                        end
-                        3'd4: begin
-                            colour_sel <= 3;
-
-                            if (sr1x == p1x + PLAYER_WIDTH + RACQUET_WIDTH - 1) begin
-                                sr1x <= p1x + PLAYER_WIDTH;
-
-                                if (sr1y == p1y + RACQUET_HEIGHT - 1) begin
-                                    stage <= 5;
-                                    
-                                    sr1y <= p1y;
-                                    sr2x <= p2x - RACQUET_WIDTH;
-                                    sr2y <= p2y;
-                                end
-                                else begin
-                                    sr1y <= sr1y + 1;
-                                end
-                            end
-                            else begin
-                                sr1x <= sr1x + 1;
-                            end
-
-                            x <= sr1x;
-                            y <= sr1y;
-                        end
-                        3'd5: begin
-                            colour_sel <= 4;
-
-                            if (sr2x == p2x - 1) begin
-                                sr2x <= p2x - RACQUET_WIDTH;
-
-                                if (sr2y == p2y + RACQUET_HEIGHT - 1) begin
-                                    stage <= 0;
-                                    
-                                    sr2y <= p2y;
-                                    p1x_l <= p1x;
-                                    p2x_l <= p2x;
-                                    p1y_l <= p1y;
-                                    p2y_l <= p2y;
-                                    bx_l <= bx;
-                                    by_l <= by;
-                                    r1x_l <= p1x + PLAYER_WIDTH;
-                                    r1y_l <= p1y;
-                                    r2x_l <= p2x - RACQUET_WIDTH;
-                                    r2y_l <= p2y;
-                                end
-                                else begin
-                                    sr2y <= sr2y + 1;
-                                end
-                            end
-                            else begin
-                                sr2x <= sr2x + 1;
-                            end
-
-                            x <= sr2x;
-                            y <= sr2y;
-                        end
-                    endcase
-                end
                 Z: begin
                     x <= 0;
                     y <= 0;
@@ -741,27 +428,6 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, frametick, KEY,
     defparam ROM_BUILDINGS.Mn = 16;
     defparam ROM_BUILDINGS.INIT_FILE = "./MIF/BUILDINGS.mif";
 
-    reg [8:0] scan_x;
-    reg [7:0] scan_y;
-    always @(*) begin
-        case (stage)
-            3'd1:    begin scan_x = sp1x; scan_y = sp1y; end
-            3'd2:    begin scan_x = sp2x; scan_y = sp2y; end
-            3'd3:    begin scan_x = sbx;  scan_y = sby;  end
-            3'd4:    begin scan_x = sr1x; scan_y = sr1y; end
-            default: begin scan_x = sr2x; scan_y = sr2y; end
-        endcase
-    end
-
-    wire [8:0] rx = scan_x - REDRAW_X;
-    wire [7:0] ry = scan_y - REDRAW_Y;
-
-    wire [15:0] redraw_addr = ry * REDRAW_WIDTH + rx;
-
-    rom ROM_REDRAW (redraw_addr, CLOCK_50, redraw_c);
-    defparam ROM_REDRAW.Mn = 16;
-    defparam ROM_REDRAW.INIT_FILE = "./MIF/REDRAW.mif";
-
     rom RACQUET1 (r1_addr, CLOCK_50, r1c);
     defparam RACQUET1.Mn = 9;
     defparam RACQUET1.INIT_FILE = "./MIF/RACQUET1.mif";
@@ -773,23 +439,17 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, frametick, KEY,
     reg inBUILDINGS, inSPRITES, inCLOUD;
     always @(posedge CLOCK_50) begin
         inBUILDINGS <= (y_Q == BUILDINGS && stage != 3'd0);
-        inSPRITES <= ((y_Q == SPRITES1 || y_Q == SPRITES2 || y_Q == REDRAW) && stage != 3'd0);
+        inSPRITES <= ((y_Q == SPRITES1) && stage != 3'd0);
         inCLOUD <= (y_Q == SKY && stage == 2);
     end
 
     vga_adapter VGA (
     .resetn(Resetn), .clock(CLOCK_50),
-    .color((inSPRITES && colour_sel == 4'd6) ? colour :
-            (inSPRITES && colour_sel == 4'd7) ? cc :
-            (inSPRITES && colour_sel == 4'd5) ? redraw_c :
-            (inCLOUD) ? cc : ((inBUILDINGS) ? buildings_c : ((inSPRITES && colour_sel == 0) ? p1c : 
+    .color((inCLOUD) ? cc : ((inBUILDINGS) ? buildings_c : ((inSPRITES && colour_sel == 0) ? p1c : 
             ((inSPRITES && colour_sel == 1) ? p2c : ((inSPRITES && colour_sel == 2) ? bc : ((inSPRITES && colour_sel == 3) ? r1c :
             ((inSPRITES && colour_sel == 4) ? r2c : (colour)))))))),
     .x(x), .y(y),
-    .write((inSPRITES && colour_sel == 4'd6) ||
-            (inSPRITES && colour_sel == 4'd7 && cc != 9'h1C7) ||
-            (inSPRITES && colour_sel == 4'd5) ||
-            (y_Q == SKY && stage == 3'd1) || (inCLOUD && cc != 9'h1C7) ||
+    .write((y_Q == SKY && stage == 3'd1) || (inCLOUD && cc != 9'h1C7) ||
             (y_Q == GROUND && stage == 3'd1) || (inBUILDINGS && buildings_c != 9'h1C7) ||
             (inSPRITES && colour_sel == 0 && p1c != 9'h1C7) || (inSPRITES && colour_sel == 1 && p2c != 9'h1C7) ||
             (inSPRITES && colour_sel == 2 && bc != 9'h1C7) || (inSPRITES && colour_sel == 3 && r1c != 9'h1C7) ||
