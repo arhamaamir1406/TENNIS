@@ -66,6 +66,5 @@ always @(posedge clk) begin
 end
 
 // top of the player in pixels for tej 
-// y is at most 148*16 = 2368 (fits in bits 11-0), drop the bottom 4 bits to get pixels
 assign playery = y[11:4];
 endmodule
