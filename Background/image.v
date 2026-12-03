@@ -85,7 +85,8 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, frametick, KEY,
             vs_delay <= (vs_delay == FRAME_INIT) ? 20'd0 : vs_delay + 1;
     end
 
-    wire frame_start = (vs_delay == FRAME_INIT);
+    wire frame_start;
+    assign frame_start = (vs_delay == FRAME_INIT);
 
     // Next state logic
     always @(*) begin
