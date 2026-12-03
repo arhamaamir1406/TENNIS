@@ -21,8 +21,8 @@ module ps2_keys (
 
     always @(posedge CLOCK_50) begin
         if (reset) begin
-            extended     <= 1'b0;
-            released     <= 1'b0;
+            extended <= 1'b0;
+            released <= 1'b0;
             w_down  <= 1'b0;
             up_down <= 1'b0;
         end else if (data_en) begin

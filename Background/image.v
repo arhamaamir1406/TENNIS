@@ -19,14 +19,10 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, frametick, KEY,
     reg [8:0] x;  
     reg [7:0] y;
 
-    wire [8:0] p1c, p2c, bc, cc, buildings_c, r1c, r2c, redraw_c;
+    wire [8:0] p1c, p2c, bc, cc, buildings_c, r1c, r2c;
     reg [8:0] sr1x, sr2x, sbx, bx, sp1x, p1x, sp2x, p2x, scx, cx, sbuildings_x;
     reg [7:0] sr1y, sr2y, scy, cy, sby, by, sp1y, p1y, sp2y, p2y, sbuildings_y;
 
-    reg [8:0] p1x_l, p2x_l, bx_l, r1x_l, r2x_l, cx_l;
-    reg [7:0] p1y_l, p2y_l, by_l, r1y_l, r2y_l, cy_l;
-
-    reg [19:0] count;
     reg [2:0] y_Q;
     reg [2:0] Y_D;
     reg [8:0] colour;
@@ -56,10 +52,6 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, frametick, KEY,
     localparam CLOUD_Y = 15;
     localparam CLOUD_WIDTH = 72;
     localparam CLOUD_HEIGHT = 45;
-    localparam REDRAW_WIDTH = 280;
-    localparam REDRAW_HEIGHT = 200;
-    localparam REDRAW_X = 20;
-    localparam REDRAW_Y = 0;
 
     parameter SKY = 3'd0, GROUND = 3'd1, BUILDINGS = 3'd2, SPRITES1 = 3'd3,
               Z = 3'd6;
@@ -112,10 +104,9 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, frametick, KEY,
         else                                            colour = BOTTOM_GROUND;
     end
 
-    // Counter
+    // Latch positions once per frame
     always @(posedge CLOCK_50) begin
         if (~Resetn || frame_start) begin
-            count <= 0;
             p1x <= p1_x;
             p1y <= p1_y;
             p2x <= p2_x;
@@ -130,9 +121,6 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, frametick, KEY,
             else begin
                 cx <= (cx == 9'd22) ? CLOUD_X : cx - 1;
             end
-        end
-        else begin
-            count <= count + 1;
         end
     end
 
@@ -178,8 +166,6 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, frametick, KEY,
                             if (scy == cy + CLOUD_HEIGHT - 1) begin
                                 scy <= cy;
                                 stage <= 0;
-                                cx_l <= cx;
-                                cy_l <= cy;
                             end
                             else begin
                                 scy <= scy + 1;
@@ -351,16 +337,6 @@ module vga_min(CLOCK_50, ball_x, ball_y, p1_x, p1_y, p2_x, p2_y, frametick, KEY,
                                     stage <= 0;
                                     
                                     sr2y <= p2y;
-                                    p1x_l <= p1x;
-                                    p2x_l <= p2x;
-                                    p1y_l <= p1y;
-                                    p2y_l <= p2y;
-                                    bx_l <= bx;
-                                    by_l <= by;
-                                    r1x_l <= p1x + PLAYER_WIDTH;
-                                    r1y_l <= p1y;
-                                    r2x_l <= p2x - RACQUET_WIDTH;
-                                    r2y_l <= p2y;
                                 end
                                 else begin
                                     sr2y <= sr2y + 1;
